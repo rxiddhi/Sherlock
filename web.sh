@@ -12,16 +12,8 @@ set -euo pipefail
 #   - Keeps running until terminated (CTRL+C / SIGTERM)
 #   - Must serve GET /api/health -> 200 { "ok": true }
 #
-# TODO: Replace the stub below with your web server start command.
 ###############################################################################
 
 PORT="${PORT:-3000}"
 
-# TODO: Start your web server here, for example:
-#   exec node server.js
-#   exec python -m http.server "$PORT"
-#   exec cargo run --release -- --port "$PORT"
-
-echo "Error: Web visualizer is not yet implemented" >&2
-echo "Set up your web server to listen on port $PORT" >&2
-exit 1
+exec python3 "$(dirname "$0")/src/server.py"
