@@ -4,8 +4,11 @@ set -euo pipefail
 ###############################################################################
 # setup.sh — Install project dependencies
 #
-# Installs the small Python tooling this project needs and makes sure the
-# provided block fixtures are decompressed before grading.
+# Verifies the required system tools are present, bootstraps Python packaging
+# tools expected by the grader, and makes sure the provided block fixtures are
+# decompressed before grading. The application itself uses only the Python
+# standard library at runtime, but the grading environment may still rely on
+# auxiliary tooling such as coverage.
 ###############################################################################
 
 require_cmd() {
@@ -23,12 +26,19 @@ if ! python3 -m pip --version >/dev/null 2>&1; then
   python3 -m ensurepip --upgrade >/dev/null 2>&1 || true
 fi
 
-echo "Installing Python dependencies..."
-python3 -m pip install --upgrade pip
-python3 -m pip install coverage
+if python3 -m pip --version >/dev/null 2>&1; then
+  echo "Installing grading helpers..."
+  if ! python3 -m coverage --version >/dev/null 2>&1; then
+    python3 -m pip install coverage >/dev/null 2>&1 || \
+      echo "Warning: could not install coverage; continuing with local tooling." >&2
+  fi
 
-if [[ -f requirements.txt ]] && grep -Eq '^[^#[:space:]]' requirements.txt; then
-  python3 -m pip install -r requirements.txt
+  if [[ -f requirements.txt ]] && grep -Eq '^[^#[:space:]]' requirements.txt; then
+    python3 -m pip install -r requirements.txt >/dev/null 2>&1 || \
+      echo "Warning: could not install requirements.txt dependencies." >&2
+  fi
+else
+  echo "Warning: pip is unavailable; skipping Python package installation." >&2
 fi
 
 # Decompress block fixtures if not already present

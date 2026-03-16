@@ -28,6 +28,27 @@ reports_pass=0
 docs_pass=0
 overall=0
 
+regenerate_outputs() {
+  local repo_root="$1"
+  local fixtures_dir="$repo_root/fixtures"
+  local xor_file="$fixtures_dir/xor.dat"
+
+  if [[ ! -f "$xor_file" ]]; then
+    return 1
+  fi
+
+  rm -rf "$repo_root/out"
+
+  for blk_file in "$fixtures_dir"/blk*.dat; do
+    [[ -f "$blk_file" ]] || continue
+    local blk_base rev_file
+    blk_base="$(basename "$blk_file")"
+    rev_file="$fixtures_dir/${blk_base/blk/rev}"
+    [[ -f "$rev_file" ]] || continue
+    "$repo_root/cli.sh" --block "$blk_file" "$rev_file" "$xor_file" >/dev/null
+  done
+}
+
 echo ""
 echo -e "${BOLD}============================================================${NC}"
 echo -e "${BOLD}         Sherlock — Chain Analysis Grading Suite             ${NC}"
@@ -49,6 +70,10 @@ fi
 echo ""
 echo -e "${BOLD}[2/3] Running reports grader...${NC}"
 echo ""
+
+if ! regenerate_outputs "$SCRIPT_DIR"; then
+  echo -e "${RED}Warning: could not regenerate outputs before reports grader.${NC}"
+fi
 
 if "$GRADER_DIR/grade_reports.sh"; then
   reports_pass=1
