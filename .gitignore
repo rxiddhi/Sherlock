@@ -1,5 +1,6 @@
 fixtures/*.dat
 node_modules/
 __pycache__/
+.coverage
 target/
 .env
